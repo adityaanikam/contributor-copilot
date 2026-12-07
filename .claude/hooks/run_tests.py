@@ -1,7 +1,8 @@
 """Claude Code PostToolUse hook: run the tests after the agent edits Python code.
 
-Claude Code sends a JSON description of the tool call on stdin. Exit code 0
-means "nothing to report". Exit code 2 shows stderr to the agent.
+Claude Code sends a JSON description of the tool call on stdin. On a pass the
+hook returns one line of context, so the agent knows the tests ran. On a
+failure, exit code 2 shows stderr to the agent.
 """
 
 import json
@@ -32,6 +33,10 @@ def main() -> int:
         errors="replace",
     )
     if result.returncode == 0:
+        summary = result.stdout.strip().splitlines()[-1]
+        context = f"The test hook ran all tests after this edit: {summary}"
+        output = {"hookEventName": "PostToolUse", "additionalContext": context}
+        print(json.dumps({"hookSpecificOutput": output}))
         return 0
     sys.stderr.reconfigure(encoding="utf-8")
     tail = "\n".join((result.stdout + result.stderr).splitlines()[-40:])

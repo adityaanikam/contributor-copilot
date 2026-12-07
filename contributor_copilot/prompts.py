@@ -24,7 +24,7 @@ def format_sources(hits: list[Hit]) -> str:
         chunk = hit.chunk
         # A chunk must not be able to close its own tag early.
         text = chunk.text.replace("</source>", "</ source>")
-        section = chunk.section.replace('"', "'")
+        section = chunk.section.replace('"', "'").replace("</source>", "</ source>")
         blocks.append(
             f'<source id="{number}" location="{chunk.location}" section="{section}">\n'
             f"{text}\n</source>"

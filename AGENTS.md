@@ -32,7 +32,12 @@ One file:
 ```
 
 Without the `models` extra, `tests/test_models_offline.py` is skipped. Run all
-tests before saying a change works.
+tests before saying a change works, and read the pytest summary line. An exit
+code from a pipeline can hide a command that never ran.
+
+In Claude Code, a hook runs all tests after an Edit or Write to a Python file
+or `pyproject.toml` and reports the result. If no report appears, run the tests
+or say they were not run. CI runs them on Linux and Windows.
 
 ## Run it without a model
 
@@ -81,6 +86,10 @@ All modules are in `contributor_copilot/`.
   `[n]`; `answer.py` maps `n` to a retrieved chunk.
 - Do not bypass or weaken the guardrail. Retrieved text is untrusted.
   `sanitize_sources=False` is for tests only.
+- Do not put a chunk field into a prompt unless `guardrails.sanitize_hits`
+  cleans it. Headings and issue titles are untrusted too.
+- Do not retell a review as a pass. If the reviewer says a risk was not
+  touched, say that.
 - Do not change the `<source>` block, the `Question:` line or the `Answer:`
   line in `prompts.py` without updating the patterns in `fake_llm.py`.
 - Do not delete lines when cleaning markdown in `ingest.py`. Blank them, or
