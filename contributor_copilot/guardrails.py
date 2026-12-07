@@ -55,13 +55,19 @@ def sanitize(text: str) -> tuple[str, bool]:
 
 
 def sanitize_hits(hits: list[Hit]) -> tuple[list[Hit], list[str]]:
-    """Sanitize each hit's text. Returns (clean_hits, locations_that_were_flagged)."""
+    """Sanitize each hit's text and section. Returns (clean_hits, locations_that_were_flagged).
+
+    The section is sanitized too: for issues and PRs it is the raw title
+    (ingest.py), and format_sources puts it straight into the prompt, so an
+    injection there would otherwise skip the guardrail entirely.
+    """
     clean, flagged = [], []
     for hit in hits:
-        text, was_flagged = sanitize(hit.chunk.text)
-        if was_flagged:
+        text, text_flagged = sanitize(hit.chunk.text)
+        section, section_flagged = sanitize(hit.chunk.section)
+        if text_flagged or section_flagged:
             flagged.append(hit.chunk.location)
-        if text != hit.chunk.text:
-            hit = Hit(replace(hit.chunk, text=text), hit.score)
+        if text != hit.chunk.text or section != hit.chunk.section:
+            hit = Hit(replace(hit.chunk, text=text, section=section), hit.score)
         clean.append(hit)
     return clean, flagged

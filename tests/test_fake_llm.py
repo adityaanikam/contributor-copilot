@@ -3,10 +3,16 @@ from langchain_core.messages import HumanMessage, SystemMessage
 
 from contributor_copilot.bm25 import Hit
 from contributor_copilot.config import Settings
-from contributor_copilot.fake_llm import FakeChatModel, make_fake_llm, sentences
-from contributor_copilot.ingest import Chunk
+from contributor_copilot.fake_llm import FakeChatModel, make_fake_llm, parse_sources, sentences
+from contributor_copilot.ingest import Chunk, build_chunks
 from contributor_copilot.llm import get_llm
-from contributor_copilot.prompts import I_DONT_KNOW, answer_messages, grade_messages, rewrite_messages
+from contributor_copilot.prompts import (
+    I_DONT_KNOW,
+    answer_messages,
+    format_sources,
+    grade_messages,
+    rewrite_messages,
+)
 
 
 def _hits(*texts):
@@ -14,6 +20,13 @@ def _hits(*texts):
         Hit(Chunk(id=str(i), text=t, source=f"{i}.md", kind="doc", title="T", section="S", url=""), 1.0)
         for i, t in enumerate(texts, start=1)
     ]
+
+
+def test_fake_llm_sees_every_sample_corpus_chunk(sample_corpus):
+    # Heading paths such as "A > B" once made the fake skip the source silently.
+    chunks = build_chunks(sample_corpus, "https://github.com/microsoft/apm", 1000, 150)
+    unseen = [c.location for c in chunks if not parse_sources(format_sources([Hit(c, 1.0)]))]
+    assert unseen == []
 
 
 def test_answers_with_best_matching_sentence_and_citation():

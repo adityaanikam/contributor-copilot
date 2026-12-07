@@ -28,7 +28,7 @@ from pydantic import Field
 from contributor_copilot import prompts
 from contributor_copilot.bm25 import tokenize
 
-SOURCE_RE = re.compile(r'<source id="(\d+)"[^>]*>\n(.*?)\n</source>', re.DOTALL)
+SOURCE_RE = re.compile(r'<source id="(\d+)"[^\n]*>\n(.*?)\n</source>', re.DOTALL)
 QUESTION_RE = re.compile(r"^Question: (.*)$", re.MULTILINE)
 ANSWER_RE = re.compile(r"\nAnswer: (.*)\Z", re.DOTALL)
 CITATION_RE = re.compile(r"\[(\d+)\]")
